@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Demo Realty assistant</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0c1620);--ink:light-dark(#0f1720,#e9eef3);--mut:light-dark(#5a6673,#9fb0bf);--sea:#12355b;--sea2:light-dark(#e8eef6,#132638);--acc:#ff6b4a;--line:light-dark(#dde3ea,#24384b);--card:light-dark(#f6f8fb,#112130)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Hanken Grotesk",system-ui,sans-serif;overflow-x:clip}
+header{background:var(--sea);color:#fff}
+.wrap{max-width:1240px;margin:0 auto;padding:0 16px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:16px 0;flex-wrap:wrap}
+.logo{font-weight:700;font-size:22px;letter-spacing:-.01em}.logo b{color:var(--acc)}
+.top nav{display:flex;gap:18px;font-size:15px;opacity:.9;flex-wrap:wrap}
+.hero{padding:28px 0 36px}
+h1{font-size:clamp(32px,5vw,48px);line-height:1.05;margin:0 0 10px;font-weight:600}
+.hero p{margin:0;max-width:60ch;opacity:.9}
+main{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,420px);gap:24px;padding:24px 16px 40px;max-width:1240px;margin:0 auto}
+@media(max-width:900px){main{grid-template-columns:minmax(0,1fr)}}
+h2{font-size:22px;margin:0 0 4px}
+.note{font-size:13px;color:var(--mut);margin:0 0 14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden;display:flex;flex-direction:column}
+.pic{height:110px;display:block}
+.card .in{padding:12px 14px;display:flex;flex-direction:column;gap:4px;flex:1}
+.price{font-weight:700;font-size:18px}
+.meta{font-size:14px;color:var(--mut)}
+.card button,.chips button,.lc button{margin-top:auto;align-self:flex-start}
+button{font:inherit;font-size:15px;border-radius:999px;border:1px solid var(--sea);background:transparent;color:var(--ink);padding:9px 16px;min-height:44px;cursor:pointer}
+:root:not([data-theme=light]) button{border-color:light-dark(var(--sea),#6f93bd)}
+button.pri{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:600}
+button:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.chat{position:sticky;top:16px;align-self:start;border:1px solid var(--line);border-radius:16px;overflow:hidden;display:flex;flex-direction:column;height:min(680px,calc(100vh - 32px));background:var(--bg)}
+@media(max-width:900px){.chat{position:static;height:600px}}
+.ch{background:var(--sea);color:#fff;padding:14px 16px;display:flex;gap:10px;align-items:center}
+.dot{width:10px;height:10px;border-radius:50%;background:#3ddc84;flex:none}
+.ch small{display:block;opacity:.8;font-size:13px}
+#log{flex:1;overflow-y:auto;padding:14px;display:flex;flex-direction:column;gap:10px;background:var(--sea2)}
+.m{max-width:88%;padding:10px 13px;border-radius:14px;white-space:pre-wrap;font-size:15px}
+.b{background:var(--bg);border:1px solid var(--line);align-self:flex-start;border-bottom-left-radius:4px}
+.u{background:var(--sea);color:#fff;align-self:flex-end;border-bottom-right-radius:4px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;align-self:flex-start}
+.lc{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px 12px;align-self:flex-start;max-width:92%;display:flex;flex-direction:column;gap:2px}
+form{display:flex;gap:8px;padding:10px;border-top:1px solid var(--line);background:var(--bg)}
+input{flex:1;font:inherit;font-size:16px;padding:10px 14px;border-radius:999px;border:1px solid var(--line);background:var(--bg);color:var(--ink);min-height:44px}
+section.agent{max-width:1240px;margin:0 auto;padding:8px 16px 48px}
+.band{background:var(--sea2);border-top:1px solid var(--line)}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:600;color:var(--mut);font-size:14px}
+.empty{color:var(--mut);padding:16px 0}
+.row{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-bottom:10px}
+.tag{display:inline-block;background:var(--acc);color:#fff;border-radius:999px;font-size:13px;padding:1px 9px}
+footer{font-size:13px;color:var(--mut);padding:18px 16px 30px;max-width:1240px;margin:0 auto}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mut)}.stack td:empty{display:none}}
+@media(prefers-reduced-motion:no-preference){.m,.lc,.chips{animation:in .2s ease-out}@keyframes in{from{opacity:0;transform:translateY(4px)}}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header><div class="wrap">
+<div class="top"><div class="logo">Demo <b>Realty</b></div><nav><span>Buy</span><span>Rent</span><span>Off-plan</span><span>Contact</span></nav></div>
+<div class="hero"><h1>Every enquiry answered in seconds, day or night</h1>
+<p>Ask the assistant about any home below, tell it what you're looking for, or book a viewing. Each enquiry lands in the agent view at the bottom with an instant follow-up.</p></div>
+</div></header>
+
+<main>
+<section>
+<h2>Featured homes</h2>
+<p class="note">Sample listings for a demo agency. Prices and details are illustrative.</p>
+<div class="grid" id="grid"></div>
+</section>
+
+<aside class="chat" aria-label="Enquiry assistant">
+<div class="ch"><span class="dot"></span><div><strong>Demo Realty assistant</strong><small>Replies instantly, 24/7</small></div></div>
+<div id="log" aria-live="polite"></div>
+<form id="f"><input id="q" autocomplete="off" placeholder="e.g. 2 bed to rent in Marina under 160k" aria-label="Your message"><button class="pri" type="submit">Send</button></form>
+</aside>
+</main>
+
+<div class="band"><section class="agent">
+<div class="row"><div><h2>Agent view: captured leads</h2><p class="note" style="margin:0">What the agency sees after each conversation. In a client build these go to their CRM, sheet or WhatsApp.</p></div><button id="copy">Copy leads as CSV</button></div>
+<div id="leads"></div>
+</section></div>
+
+<footer>Demo build. This version runs fully in the browser with rule-based answers so anyone can try it. Client versions connect to an AI model, the agency's real listings, WhatsApp and calendar.</footer>
+
+<script>
+{
+const L=[
+{id:"DR-101",t:"Marina view apartment",a:"Dubai Marina",type:"rent",beds:2,price:155000,size:1250,c:["#12355b","#4f86c6"],f:"Full sea view, balcony, gym and pool, 5 min to metro",ready:"Available now"},
+{id:"DR-102",t:"JVC family townhouse",a:"Jumeirah Village Circle",type:"buy",beds:3,price:2350000,size:2100,c:["#7a4b2a","#e0a96d"],f:"Private garden, maid's room, 2 parking spaces",ready:"Ready to move in"},
+{id:"DR-103",t:"Downtown studio",a:"Downtown Dubai",type:"rent",beds:0,price:85000,size:480,c:["#2b2b3a","#8b8fb8"],f:"Burj Khalifa view, furnished, high floor",ready:"Available 1 January"},
+{id:"DR-104",t:"Business Bay 1 bed",a:"Business Bay",type:"buy",beds:1,price:1180000,size:820,c:["#0f4c5c","#5fa8b8"],f:"Canal view, rented until June at 90k a year",ready:"Tenanted"},
+{id:"DR-105",t:"Dubai Hills villa",a:"Dubai Hills",type:"buy",beds:4,price:6900000,size:3900,c:["#3d5a3a","#9cc28f"],f:"Park-facing, upgraded kitchen, private pool",ready:"Ready to move in"},
+{id:"DR-106",t:"Al Barsha 2 bed",a:"Al Barsha",type:"rent",beds:2,price:110000,size:1150,c:["#5b3a6b","#c39ad6"],f:"Near Mall of the Emirates, chiller free",ready:"Available now"},
+{id:"DR-107",t:"Marina 1 bed",a:"Dubai Marina",type:"buy",beds:1,price:1450000,size:860,c:["#1d3f6e","#7fb2e5"],f:"Marina walk access, unfurnished, 1 parking",ready:"Vacant"},
+{id:"DR-108",t:"JVC 1 bed apartment",a:"Jumeirah Village Circle",type:"rent",beds:1,price:68000,size:740,c:["#8a3b2e","#f0937c"],f:"Pool, gym, pets allowed",ready:"Available now"},
+{id:"DR-109",t:"Downtown 2 bed",a:"Downtown Dubai",type:"buy",beds:2,price:3200000,size:1380,c:["#262c3a","#a3a9c9"],f:"Opera district, fountain view, 2 parking",ready:"Vacant"},
+{id:"DR-110",t:"Al Furjan 3 bed townhouse",a:"Al Furjan",type:"rent",beds:3,price:190000,size:2300,c:["#6b4e1f","#d9b46a"],f:"Corner unit, near metro, community pool",ready:"Available 15 January"}];
+const AREAS={"marina":"Dubai Marina","jvc":"Jumeirah Village Circle","jumeirah village":"Jumeirah Village Circle","downtown":"Downtown Dubai","business bay":"Business Bay","dubai hills":"Dubai Hills","hills":"Dubai Hills","barsha":"Al Barsha","furjan":"Al Furjan"};
+const aed=n=>"AED "+n.toLocaleString("en-US")+(n<400000?" a year":"");
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const bedTxt=b=>b===0?"Studio":b+" bed";
+const pic=l=>`<svg class="pic" viewBox="0 0 220 110" preserveAspectRatio="none" aria-hidden="true"><rect width="220" height="110" fill="${l.c[0]}"/><rect y="78" width="220" height="32" fill="${l.c[1]}" opacity=".5"/>${[20,58,96,140,178].map((x,i)=>`<rect x="${x}" y="${30+(i*13)%30}" width="28" height="${80-(i*13)%30}" fill="${l.c[1]}" opacity=".85"/>`).join("")}<circle cx="190" cy="22" r="9" fill="#ffd27a"/></svg>`;
+const g=document.getElementById("grid"),log=document.getElementById("log"),q=document.getElementById("q");
+g.innerHTML=L.map(l=>`<article class="card">${pic(l)}<div class="in"><div class="price">${aed(l.price)}</div><strong>${esc(l.t)}</strong><div class="meta">${esc(l.a)} · ${bedTxt(l.beds)} · ${l.size.toLocaleString()} sq ft · ${l.type==="rent"?"To rent":"For sale"}</div><button data-ask="${l.id}">Ask about this home</button></div></article>`).join("");
+g.addEventListener("click",e=>{const id=e.target.dataset.ask;if(id){const l=L.find(x=>x.id===id);user(`Tell me about the ${l.t} (${l.id})`);}});
+
+let P={},S="idle",lead={},leads=[];
+try{leads=JSON.parse(localStorage.getItem("dr-leads")||"[]")}catch(e){leads=[]}
+const save=()=>{try{localStorage.setItem("dr-leads",JSON.stringify(leads))}catch(e){}};
+const scroll=()=>{log.scrollTop=log.scrollHeight};
+function bot(t,chips){const d=document.createElement("div");d.className="m b";d.textContent=t;log.appendChild(d);if(chips)chipRow(chips);scroll();}
+function chipRow(ch){const r=document.createElement("div");r.className="chips";ch.forEach(c=>{const b=document.createElement("button");b.type="button";b.textContent=c;b.onclick=()=>{r.remove();user(c)};r.appendChild(b)});log.appendChild(r);scroll();}
+function showListing(l){const d=document.createElement("div");d.className="lc";d.innerHTML=`<strong>${esc(l.t)}</strong><span class="meta">${esc(l.a)} · ${bedTxt(l.beds)} · ${aed(l.price)}</span>`;const b=document.createElement("button");b.type="button";b.textContent="Book a viewing";b.onclick=()=>startBooking(l);d.appendChild(b);log.appendChild(d);scroll();}
+function say(t){const d=document.createElement("div");d.className="m u";d.textContent=t;log.appendChild(d);scroll();}
+function user(t){say(t);setTimeout(()=>reply(t),380);}
+
+function parse(t){const s=t.toLowerCase();
+ if(/\brent|lease|tenan/.test(s))P.type="rent";if(/\bbuy|purchase|invest|own\b|for sale/.test(s))P.type="buy";
+ const b=s.match(/(\d)\s*(?:bed|br|bhk|bedroom)/);if(b)P.beds=+b[1];if(/studio/.test(s))P.beds=0;
+ for(const k in AREAS)if(s.includes(k))P.area=AREAS[k];
+ const m=s.match(/(\d+(?:\.\d+)?)\s*(k|m|million|thousand)?\b/g);
+ if(/under|below|max|budget|up to|upto|less than|aed|k\b|million|\dm\b/.test(s)&&m){for(const x of m){const mm=x.match(/(\d+(?:\.\d+)?)\s*(k|m|million|thousand)?/);let n=+mm[1];const u=mm[2];if(u==="k"||u==="thousand")n*=1e3;if(u==="m"||u==="million")n*=1e6;if(n>=20000)P.max=n;}}
+}
+function matches(){return L.filter(l=>(!P.type||l.type===P.type)&&(P.beds==null||l.beds===P.beds)&&(!P.area||l.area===P.area)&&(!P.max||l.price<=P.max));}
+const FAQ=[
+[/service charge|maintenance fee/,"Service charges in these buildings run roughly AED 12 to 25 per sq ft a year for apartments. I can get the exact figure for any home you like."],
+[/mortgage|loan|finance/,"Yes, we work with mortgage advisers who help buyers get pre-approved. Non-residents can usually borrow up to about half the price. Should I arrange a free call?"],
+[/payment plan|off.?plan/,"We have off-plan projects with payment plans too. Tell me your budget and area and I'll share what fits."],
+[/pet/,"The JVC 1 bed (DR-108) allows pets. For other homes I'll check with the landlord."],
+[/park/,"Most of our homes come with at least one parking space, and the Dubai Hills villa and JVC townhouse have two."],
+[/commission|fee/,"For rentals the agency fee is usually 5% of the annual rent. For sales it's usually 2% of the price. An agent can confirm for the home you choose."],
+[/agent|human|call me|speak|talk/,"Of course. An agent can call or WhatsApp you. What's your name?"]];
+
+function reply(t){const s=t.toLowerCase();
+ if(S==="name"){lead.name=t.trim();S="contact";return bot(`Thanks, ${lead.name}. What's the best phone number or email to confirm on?`);}
+ if(S==="contact"){lead.contact=t.trim();S="idle";return finish();}
+ if(S==="slot"){lead.slot=t;S="name";return bot("Great. What name should I book it under?");}
+ const id=s.match(/dr-?\s?(\d{3})/);const byName=L.find(l=>s.includes(l.t.toLowerCase()));const l=id?L.find(x=>x.id==="DR-"+id[1]):byName;
+ if(l&&!/book|view/.test(s)){bot(`${l.t} in ${l.a}: ${bedTxt(l.beds)}, ${l.size.toLocaleString()} sq ft, ${aed(l.price)}. ${l.f}. ${l.ready}.`);showListing(l);return;}
+ if(/book|viewing|visit|see it/.test(s)){if(l)return startBooking(l);const mm=matches();if(P.type||P.area||P.beds!=null){bot("Here's what fits what you told me. Pick one to book a viewing:");mm.slice(0,3).forEach(showListing);return;}return bot("Happy to book you in. Are you looking to buy or rent?",["Buy","Rent"]);}
+ for(const [re,a] of FAQ)if(re.test(s)){if(/agent|human|call me|speak|talk/.test(s)){lead={home:"General enquiry"};S="name";}return bot(a);}
+ if(/^(hi|hello|hey|salam|assalam)/.test(s))return bot("Hi! Are you looking to buy or rent?",["Buy","Rent","Talk to an agent"]);
+ parse(t);
+ if(/any area/.test(s)){P.area=null;P.any=true;}
+ if(!P.type)return bot("Are you looking to buy or rent?",["Buy","Rent"]);
+ if(P.area==null&&P.beds==null&&!P.max&&!P.any)return bot(`Got it, you want to ${P.type}. Which area, and how many bedrooms?`,["Dubai Marina","Downtown","JVC","Any area"]);
+ const mm=matches();
+ if(!mm.length){const near=L.filter(x=>x.type===P.type).sort((a,b)=>Math.abs(a.price-(P.max||a.price))-Math.abs(b.price-(P.max||b.price))).slice(0,2);bot("Nothing matches exactly right now, but these are close. I can also alert you when something new comes in:");near.forEach(showListing);return;}
+ const desc=[P.beds!=null?bedTxt(P.beds):"",P.area||"",P.max?"up to "+aed(P.max).replace(" a year",""):""].filter(Boolean).join(", ");
+ bot(`I found ${mm.length} ${mm.length===1?"home":"homes"} to ${P.type}${desc?" ("+desc+")":""}:`);mm.slice(0,3).forEach(showListing);
+}
+function startBooking(l){lead={home:`${l.t} (${l.id})`};S="slot";const d=new Date(),out=[];for(let i=1;out.length<3;i++){const x=new Date(d.getFullYear(),d.getMonth(),d.getDate()+i);out.push(x.toLocaleDateString("en-GB",{weekday:"short",day:"numeric",month:"short"})+(out.length%2?" · 5:00 PM":" · 11:00 AM"));}bot(`Let's book a viewing of the ${l.t}. Which time suits you?`,out);}
+function finish(){const L2={...lead,type:P.type||"",beds:P.beds!=null?bedTxt(P.beds):"",area:P.area||"",budget:P.max?P.max.toLocaleString():"",at:new Date().toLocaleString("en-GB",{dateStyle:"medium",timeStyle:"short"})};leads.unshift(L2);save();renderLeads();
+ bot(L2.slot?`You're booked for ${L2.slot} at the ${L2.home}. I've sent a confirmation to ${L2.contact}, and an agent will message you the day before.`:`Thanks! An agent will contact you on ${L2.contact} shortly.`);
+ bot(`Follow-up preview (what the buyer receives):\n"Hi ${L2.name}, this is Demo Realty. ${L2.slot?`Your viewing of the ${L2.home} is confirmed for ${L2.slot}.`:"Thanks for your enquiry."} Reply here if anything changes."`);}
+function renderLeads(){const el=document.getElementById("leads");if(!leads.length){el.innerHTML='<p class="empty">No leads yet. Chat with the assistant above and book a viewing to see one appear here.</p>';return;}
+ el.innerHTML=`<table class="stack"><thead><tr><th>When</th><th>Name</th><th>Contact</th><th>Home</th><th>Viewing</th><th>Looking for</th><th>Status</th></tr></thead><tbody>${leads.map(x=>`<tr><td>${esc(x.at)}</td><td>${esc(x.name||"")}</td><td>${esc(x.contact||"")}</td><td>${esc(x.home||"")}</td><td>${esc(x.slot||"")}</td><td>${esc([x.type,x.beds,x.area,x.budget&&"max "+x.budget].filter(Boolean).join(", "))}</td><td><span class="tag">Follow-up sent</span></td></tr>`).join("")}</tbody></table>`;}
+document.getElementById("copy").onclick=async e=>{const rows=[["when","name","contact","home","viewing","type","beds","area","budget"],...leads.map(x=>[x.at,x.name,x.contact,x.home,x.slot,x.type,x.beds,x.area,x.budget])];const csv=rows.map(r=>r.map(v=>'"'+String(v??"").replace(/"/g,'""')+'"').join(",")).join("\n");try{await navigator.clipboard.writeText(csv);e.target.textContent="Copied";}catch(err){e.target.textContent="Copy not allowed here";}setTimeout(()=>e.target.textContent="Copy leads as CSV",2000);};
+document.getElementById("f").addEventListener("submit",e=>{e.preventDefault();const t=q.value.trim();if(!t)return;q.value="";user(t);});
+renderLeads();
+bot("Hi, welcome to Demo Realty! I can help you find a home, answer questions about any listing, or book a viewing. Are you looking to buy or rent?",["I want to buy","I want to rent","Book a viewing","Talk to an agent"]);
+}
+</script>
+</body>
+</html>
